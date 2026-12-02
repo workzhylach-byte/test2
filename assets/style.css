@@ -2361,3 +2361,7 @@ main>.sec:not(.dark)+.sec:not(.dark){padding-top:clamp(56px,6vw,96px)}
 .acc__b .x-nav__k{padding-bottom:0;margin-top:-12px}
 .acc__b .x-nav{padding:0 0 32px 72px;margin-top:12px;max-width:712px}
 @media (max-width:900px){.acc__b .x-nav{padding-left:0}}
+/* r4: коллаж временных фото (магазин, SPA) */
+.x-col{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;background:var(--ink)}
+.x-col img{width:100%;height:100%;object-fit:cover;min-height:0}
+.x-col img:first-child{grid-row:1/3}
