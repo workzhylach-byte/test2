@@ -2352,3 +2352,12 @@ main>.sec:not(.dark)+.sec:not(.dark){padding-top:clamp(56px,6vw,96px)}
 .x-cl__l{display:flex;gap:18px;flex-wrap:wrap;margin-top:auto}
 @media (max-width:1000px){.x-bk__g,.x-cl__g{grid-template-columns:1fr}}
 @media (max-width:640px){.x-gr li{grid-template-columns:1fr auto}.x-gr .bt{grid-column:1/-1;width:100%}.x-bk__b .bt{width:100%}.x-bk__l b{font-size:32px}}
+.x-cl__m{position:relative}
+.x-cl__tmp{position:absolute;left:12px;bottom:12px;font-family:var(--ff-m);font-size:10px;text-transform:uppercase;letter-spacing:.05em;padding:4px 8px;border-radius:3px;background:rgba(13,14,12,.6);color:var(--chalk)}
+.tour__i--w{grid-column:span 2;aspect-ratio:5/3}
+@media (max-width:420px){.tour__i--w{grid-column:auto;aspect-ratio:3/3.6}}
+
+/* r3: кнопки маршрута в аккордеоне — с отступом от текста и от нижней линии */
+.acc__b .x-nav__k{padding-bottom:0;margin-top:-12px}
+.acc__b .x-nav{padding:0 0 32px 72px;margin-top:12px;max-width:712px}
+@media (max-width:900px){.acc__b .x-nav{padding-left:0}}
