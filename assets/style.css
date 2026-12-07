@@ -2453,7 +2453,6 @@ main>.sec:not(.dark)+.sec:not(.dark){padding-top:clamp(56px,6vw,96px)}
 @media (max-width:760px){.gp__h{grid-template-columns:1fr}.lvx,.lvx--5,.lvx--eq{grid-template-columns:1fr}}
 .logo .seal{display:block}
 .seal{width:104px;height:104px}
-@media (min-width:761px){.hero__k{padding-left:132px}}
 @media (max-width:760px){.seal{width:72px;height:72px;top:calc(100% + 78px);left:-2px}}
 .pv__st.pv__st--age{display:flex;flex-wrap:wrap;gap:6px}
 .pv__st--age span{display:flex;flex-direction:column;gap:3px;padding:10px 12px;flex:1 1 auto}
@@ -2465,3 +2464,9 @@ main>.sec:not(.dark)+.sec:not(.dark){padding-top:clamp(56px,6vw,96px)}
 .x-gr__more::after{content:' ↓'}
 .x-gr__more.op::after{content:' ↑'}
 .x-gr__more[hidden]{display:none}
+
+/* первый экран: место под шапку с печатью, заголовок не залезает наверх */
+.hero{height:auto;min-height:max(100svh,640px);display:flex;flex-direction:column;justify-content:flex-end}
+.hero__c{position:relative;padding-top:232px}
+.hero__t{font-size:clamp(56px,min(15.5vw,24svh),270px)}
+@media (max-width:760px){.hero__c{padding-top:170px}.hero__t{font-size:clamp(52px,min(19vw,13svh),90px)}}
