@@ -2379,7 +2379,6 @@ main>.sec:not(.dark)+.sec:not(.dark){padding-top:clamp(56px,6vw,96px)}
 @media (prefers-reduced-motion:reduce){.seal .seal__r{animation:none}}
 
 /* главная: список групп со скроллом, кнопки категорий */
-.x-gr{max-height:372px;overflow:auto;overscroll-behavior:contain}
 .x-lv button{height:34px;padding:0 12px}
 
 /* главная: поиск партнёра */
@@ -2460,3 +2459,9 @@ main>.sec:not(.dark)+.sec:not(.dark){padding-top:clamp(56px,6vw,96px)}
 .pv__st--age span{display:flex;flex-direction:column;gap:3px;padding:10px 12px;flex:1 1 auto}
 .pv__st--age b{font-size:16px;white-space:nowrap}
 @media (max-width:760px){.seal{top:calc(100% + 14px)}}
+
+.x-gr__more{display:block;width:100%;padding:14px 0 4px;font-size:14px;font-weight:500;text-align:left;transition:color .3s}
+.x-gr__more:hover{color:var(--mute)}
+.x-gr__more::after{content:' ↓'}
+.x-gr__more.op::after{content:' ↑'}
+.x-gr__more[hidden]{display:none}
