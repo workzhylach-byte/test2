@@ -7,7 +7,7 @@ const PAGE=document.body.dataset.page||'home',isHome=PAGE==='home';
 /* готовые внутренние страницы: data-page -> файл */
 const PAGES={coaches:'trenery.html',team:'komanda.html','programs-kids':'programmy-detyam.html','programs-adults':'programmy-vzroslym.html',camps:'kempy.html','camp-summer':'kemp-viktory-summer-camp.html',corporate:'korporativy.html',birthdays:'dni-rozhdeniya.html',
  prices:'ceny.html','prices#cards':'ceny.html#cards',about:'o-klube.html','about-tour':'o-klube.html#tour',cafe:'kafe.html','tournaments-kids':'detskie-turniry.html','tournaments-adults':'vzroslye-turniry.html','tournament-open':'turnir-viktory-open.html',
- news:'novosti.html','news-events':'novosti.html?f=event','news-news':'novosti.html?f=news','news-articles':'novosti.html?f=article','news-open':'novost-otkrytie.html',contacts:'kontakty.html',schedule:'raspisanie.html',
+ news:'novosti.html','news-events':'novosti.html?f=event','news-news':'novosti.html?f=news','news-articles':'novosti.html?f=article','news-open':'novost-otkrytie.html',contacts:'kontakty.html',schedule:'raspisanie.html',groups:'gruppy.html',fitness:'fitnes.html',
  'home-programs':isHome?'#programs':'index.html#programs',events:'kempy.html','article-racket':'statya-kak-vybrat-raketku.html',policy:'politika.html',consent:'soglasie.html',rules:'pravila.html',offer:'oferta.html',requisites:'rekvizity.html',home:'index.html'};
 const mapPages=(r=document)=>$$('a[data-page]',r).forEach(a=>{const u=PAGES[a.dataset.page];if(u){a.setAttribute('href',u);delete a.dataset.f}});mapPages();
 if(!isHome)$$('a[href^="#"]').forEach(a=>{const h=a.getAttribute('href');if(h.length>1&&!document.querySelector(h))a.setAttribute('href','index.html'+(a.dataset.f?'?f='+a.dataset.f:'')+h)});
@@ -56,7 +56,7 @@ if($('#heroS')){const figs=$$('#heroS figure'),tabs=$$('#heroT button'),lab=$('#
 const md=$('#md'),mdB=$('#mdB');
 function openMd(type){const t=$('#t-'+type);if(!t)return;md.classList.remove('wide');mdB.innerHTML='';mdB.appendChild(t.content.cloneNode(true));mapPages(mdB);
   const d=$('.yc__d',mdB);if(d){const wd=['вс','пн','вт','ср','чт','пт','сб'],n=new Date();for(let k=0;k<6;k++){const x=new Date(n);x.setDate(n.getDate()+k);d.insertAdjacentHTML('beforeend',`<span class="${k?'':'on'}">${wd[x.getDay()]}<b>${x.getDate()}</b></span>`)}}
-  bindReq(mdB);const go=$('[data-go]',mdB);go&&go.addEventListener('click',()=>{toast('Здесь откроется виджет YCLIENTS');closeMd()});
+  bindReq(mdB);const go=$('[data-go]',mdB);go&&go.addEventListener('click',()=>{toast('Здесь откроется онлайн-запись');closeMd()});
   campForm(mdB);const f=$('form',mdB);f&&bindForm(f,()=>f.dataset.thanks?(location.href='spasibo.html?t='+f.dataset.thanks):okMd(f.dataset.okh||'Спасибо! Ваша заявка принята.',f.dataset.okp||'Наш менеджер свяжется с вами в течение 2 часов для подтверждения.'));
   md.classList.add('on');md.setAttribute('aria-hidden','false');lenis&&lenis.stop()}
 function okMd(h,p){mdB.innerHTML=`<div class="ok"><div class="ball"></div><h3>${h}</h3><p class="desc">${p}</p><button class="bt" data-x>Закрыть</button></div>`;G&&G.from('.ok .ball',{scale:0,y:-80,duration:1.1,ease:'bounce.out'})}
@@ -390,3 +390,6 @@ if($('.pr2__card'))G.from('.pr2__card,.pl',{y:50,opacity:0,duration:1,ease:'expo
 $$('.kicker i').forEach(i=>G.from(i,{scale:0,duration:.8,ease:'back.out(3)',scrollTrigger:{trigger:i,start:'top 92%'}}));
 addEventListener('load',()=>ST.refresh());
 })();
+
+/* счётчики фильтра направлений считаются по карточкам */
+(function(){var f=document.getElementById('flt');if(!f)return;var c=[].slice.call(document.querySelectorAll('#pgr .pc'));[].forEach.call(f.querySelectorAll('button'),function(b){var k=b.dataset.f,n=k==='all'?c.length:c.filter(function(p){return p.dataset.cat.split(' ').indexOf(k)>-1}).length,s=b.querySelector('sup');if(s)s.textContent=String(n).padStart(2,'0')})})();
