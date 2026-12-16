@@ -54,18 +54,165 @@ if($('#heroS')){const figs=$$('#heroS figure'),tabs=$$('#heroT button'),lab=$('#
 
 /* modal */
 const md=$('#md'),mdB=$('#mdB');
-function openMd(type){const t=$('#t-'+type);if(!t)return;md.classList.remove('wide');mdB.innerHTML='';mdB.appendChild(t.content.cloneNode(true));mapPages(mdB);
-  const d=$('.yc__d',mdB);if(d){const wd=['вс','пн','вт','ср','чт','пт','сб'],n=new Date();for(let k=0;k<6;k++){const x=new Date(n);x.setDate(n.getDate()+k);d.insertAdjacentHTML('beforeend',`<span class="${k?'':'on'}">${wd[x.getDay()]}<b>${x.getDate()}</b></span>`)}}
-  bindReq(mdB);const go=$('[data-go]',mdB);go&&go.addEventListener('click',()=>{toast('Здесь откроется онлайн-запись');closeMd()});
+function openMd(type,trigger){
+  if(bookingTypes[type]){openBooking(type,trigger);return}
+  const t=$('#t-'+type);if(!t)return;md.classList.remove('wide');mdB.innerHTML='';mdB.appendChild(t.content.cloneNode(true));mapPages(mdB);
+  bindReq(mdB);
   campForm(mdB);const f=$('form',mdB);f&&bindForm(f,()=>f.dataset.thanks?(location.href='spasibo.html?t='+f.dataset.thanks):okMd(f.dataset.okh||'Спасибо! Ваша заявка принята.',f.dataset.okp||'Наш менеджер свяжется с вами в течение 2 часов для подтверждения.'));
   md.classList.add('on');md.setAttribute('aria-hidden','false');lenis&&lenis.stop()}
 function okMd(h,p){mdB.innerHTML=`<div class="ok"><div class="ball"></div><h3>${h}</h3><p class="desc">${p}</p><button class="bt" data-x>Закрыть</button></div>`;G&&G.from('.ok .ball',{scale:0,y:-80,duration:1.1,ease:'bounce.out'})}
 function closeMd(){md.classList.remove('on');md.setAttribute('aria-hidden','true');!mmOpen&&lenis&&lenis.start()}
 function bindReq(root){const r=$$('[data-req]',root),s=$('[type=submit],[data-go]',root);const c=()=>{if(s)s.disabled=!r.every(x=>x.checked)};r.forEach(x=>x.addEventListener('change',c))}
 function bindForm(f,ok){f.addEventListener('submit',e=>{e.preventDefault();const bad=$$('input[required],select[required]',f).find(i=>!(i.value||'').trim()||(i.type==='email'&&!/^\S+@\S+\.\S+$/.test(i.value)));$$('input,select',f).forEach(i=>i.classList.remove('err'));if(bad){bad.classList.add('err');bad.focus();return}ok()})}
-document.addEventListener('click',e=>{const o=e.target.closest('[data-modal]');if(o){e.preventDefault();closeMM();openMd(o.dataset.modal)}if(e.target.closest('[data-x]'))closeMd()});
+document.addEventListener('click',e=>{const o=e.target.closest('[data-modal]');if(o){e.preventDefault();closeMM();openMd(o.dataset.modal,o)}if(e.target.closest('[data-x]'))closeMd()});
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeMd();closeLb();closeMM()}});
 if($('#askF')){const f=$('#askF');bindReq(f);bindForm(f,()=>{f.innerHTML='<h3>Спасибо за обращение!</h3><p>Мы ответим вам в течение 2 часов в рабочее время.</p>'})}
+
+/* Запись. Для подключения виджета укажите публичную ссылку филиала. */
+const bookingURL = '';
+const directions = {tennis:'Теннис', padel:'Падел', fitness:'Функциональный фитнес'};
+const ages = {tennis:['4–6','6–8','8–10','10–12','12–14'],padel:['6–8','8–10','10–12','12–14'],fitness:[]};
+const bookingTypes = {group:'Заявка в группу',trial:'Пробное занятие',coach:'Индивидуальная тренировка',book:'Аренда корта',wait:'Лист ожидания'};
+
+// Примеры из макета клуба. При подключении виджета показываем только ссылку на живое расписание.
+const examples = {
+  tennis:{
+    kids:[
+      ['4–6','Мини-группа','Вт, Чт · 17:00 · 60 мин',1],
+      ['6–8','Мини-группа','Пн, Ср · 17:00 · 60 мин',2],
+      ['8–10','Группа','Пн, Ср, Пт · 16:00 · 60 мин',2],
+      ['10–12','Группа','Вт, Чт · 18:00 · 60 мин',1],
+      ['12–14','Группа','Пн, Ср, Пт · 18:00 · 90 мин',2]
+    ],
+    adults:[
+      ['','Мини-группа · 1–2.5','Пн, Ср · 19:00 · 90 мин',2],
+      ['','Трио · 2.5–3.5','Вт, Чт · 20:00 · 90 мин',1],
+      ['','Сплит · 3.5–4.5','Сб · 10:00 · 90 мин',1],
+      ['','Группа · 4.5–6','Вт, Чт · 07:00 · 90 мин',2]
+    ]
+  },
+  padel:{adults:[
+    ['','Мини-группа · 1–2.5','Вт, Пт · 20:00 · 90 мин',3],
+    ['','Сплит · 2.5–3.5','Ср · 21:00 · 90 мин',1]
+  ]}
+};
+const params = new URLSearchParams(location.search);
+let sport = Object.hasOwn(directions,params.get('sport')) ? params.get('sport') : 'tennis';
+let who = params.get('who')==='adults' ? 'adults' : 'kids';
+let age = '';
+const schedule = $('.schedule-grid');
+if(schedule){
+  function renderSchedule(){
+    const root = $('#sessions');
+    const ranges = who==='kids'?ages[sport]:[];
+    $('.ages').innerHTML = ranges.length ? ['',...ranges].map(a=>`<button data-age="${a}" aria-pressed="${a===age}">${a?a+' лет':'Все возрасты'}</button>`).join('') : '';
+    $$('.sports button, .pick [data-who]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sport===sport||b.dataset.who===who));
+    $$('.other [data-modal="book"],.other [data-modal="partner"]').forEach(el=>el.hidden=sport==='fitness');
+    const rows=(examples[sport]?.[who]||[]).filter(r=>!age||r[0]===age);
+    const label=directions[sport]+' · '+(who==='kids'?'Дети':'Взрослые')+(age?' · '+age+' лет':'');
+    root.innerHTML='<h3>'+label+'</h3>';
+    if(bookingURL){
+      root.insertAdjacentHTML('beforeend','<a class="bt bt--fill" href="'+bookingURL+'" target="_blank" rel="noopener">Расписание и места в YCLIENTS ↗</a>');
+    }else if(rows.length){
+      root.insertAdjacentHTML('beforeend','<p>Пример расписания. Время и наличие мест уточните у администратора.</p>');
+      rows.forEach(([range,name,time,count])=>{
+        const title=name+(range?' · '+range+' лет':'');
+        const action=count?'group':'wait';
+        root.insertAdjacentHTML('beforeend',`<div class="session">
+          <div><b>${title}</b><small>${time}</small></div>
+          <span class="capacity">${count?count+(count===1?' место':' места'):'Нет мест'}</span>
+          <button class="bt bt--sm" data-modal="${action}" data-slot="${title} · ${time}" data-range="${range}">${count?'Записаться':'В лист ожидания'}</button>
+        </div>`);
+      });
+    }else{
+      root.insertAdjacentHTML('beforeend','<p>Расписание и свободные места уточнит администратор. Укажите удобные дни и время в заявке.</p><button class="bt bt--fill" data-modal="group">Подобрать группу ↗</button>');
+    }
+    root.insertAdjacentHTML('beforeend','<div class="wait"><p>В нужной группе нет мест? Попросите администратора сообщить, когда место освободится.</p><button data-modal="wait">В лист ожидания ↗</button></div>');
+    ST&&ST.refresh();
+  }
+  $('.schedule').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-sport],button[data-who],button[data-age]');
+    if(!b)return;
+    sport=b.dataset.sport||sport;
+    who=b.dataset.who||who;
+    age=b.dataset.age||'';
+    renderSchedule();
+    if(b.hasAttribute('data-age'))$('.ages [aria-pressed=true]').focus({preventScroll:true});
+  });
+  renderSchedule();
+}
+
+function openBooking(type,trigger){
+  const court=type==='book';
+  const hint=trigger.dataset.dir || trigger.textContent;
+  const selected=/падел/i.test(hint)?'padel':/теннис/i.test(hint)?'tennis':/фитнес|ОФП|ЛФК/i.test(hint)||PAGE==='fitness'?'fitness':sport;
+  const adult=/взросл/i.test(hint)||PAGE==='programs-adults'||(schedule&&who==='adults');
+  const slot=trigger.dataset.slot||'';
+  const title=bookingTypes[type];
+  const mail='info@protennisviktory.ru';
+  const range=trigger.dataset.range||age;
+  md.classList.remove('wide');
+  mdB.innerHTML=`
+    <span class="mono">Про теннис Виктори</span>
+    <h3>${title}</h3>
+    <p class="desc">${type==='wait'?'Укажите группу и удобное время. Попросите администратора связаться с вами при появлении места.':'Администратор уточнит наличие мест и согласует время.'}</p>
+    ${bookingURL?'<a class="bt bt--ball" href="'+bookingURL+'" target="_blank" rel="noopener">Открыть YCLIENTS ↗</a>':''}
+    <form class="booking-form">
+      <label class="fl"><span>Направление</span><select name="sport">${Object.entries(directions).filter(([k])=>!court||k!=='fitness').map(([key,name])=>'<option value="'+key+'" '+(key===selected?'selected':'')+'>'+name+'</option>').join('')}</select></label>
+      ${court?'':`<div class="seg"><label><input type="radio" name="who" value="Дети" ${adult?'':'checked'}><span>Дети</span></label><label><input type="radio" name="who" value="Взрослые" ${adult?'checked':''}><span>Взрослые</span></label></div>
+      <label class="fl"><span>Возраст ребёнка *</span><input name="age" type="number" min="1" max="17" required placeholder="Полных лет"></label>`}
+      <div class="f2">
+        <label class="fl"><span>Имя и отчество взрослого *</span><input name="name" autocomplete="name" maxlength="70" required pattern=".*\\S.*"></label>
+        <label class="fl"><span>Телефон *</span><input name="phone" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" pattern="(?:[^0-9]*[0-9]){7,15}[^0-9]*" maxlength="24" required></label>
+      </div>
+      ${type==='trial'?`<div class="f2"><label class="fl"><span>Опыт игры</span><select><option>Никогда не играл(-а)</option><option>Пробовал(-а), меньше года</option><option>1–3 года</option><option>Больше 3 лет</option><option>Участвую в турнирах</option></select></label><label class="fl"><span>Цель занятий</span><select><option>Попробовать и познакомиться с игрой</option><option>Регулярные тренировки для себя</option><option>Улучшить технику</option><option>Подготовка к турнирам</option><option>Физическая форма и здоровье</option></select></label></div>
+    <div class="f2"><label class="fl"><span>Удобное время</span><select><option>Будни, утро (07–12)</option><option>Будни, день (12–17)</option><option>Будни, вечер (17–23)</option><option>Выходные</option><option>Любое</option></select></label><label class="fl"><span>Как вы о нас узнали?</span><select><option>Рекомендация знакомых</option><option>Яндекс Карты / 2ГИС</option><option>Поиск в интернете</option><option>Telegram / ВКонтакте</option><option>Живу или работаю рядом</option><option>Другое</option></select></label></div>`:''}
+      <label class="fl"><span>${court?'Дата, время и инвентарь':type==='wait'?'Группа и удобное время *':'Группа, удобное время и пожелания'}</span>
+        <textarea name="details" maxlength="200" ${type==='wait'?'required':''}></textarea>
+      </label>
+      <label class="ck"><input type="checkbox" required><span>Я принимаю <a href="pravila.html" target="_blank" rel="noopener">правила клуба</a> и даю согласие на обработку персональных данных в соответствии с <a href="politika.html" target="_blank" rel="noopener">политикой клуба</a>.</span></label>
+      <p>Откроется почтовое приложение. Отправьте письмо на ${mail} и дождитесь ответа клуба.</p>
+      <button class="bt bt--fill" type="submit">Подготовить письмо ↗</button>
+      <details class="draft" hidden><summary>Почта не открылась? Скопируйте текст заявки</summary><textarea readonly aria-label="Текст письма"></textarea></details>
+      <p>Или позвоните <a class="phone" href="tel:+74951394444">+7 (495) 139-44-44</a> · <a class="phone" href="tel:+79690394444">+7 (969) 039-44-44</a></p>
+    </form>`;
+  const form=$('form',mdB),fields=form.elements;
+  const details=fields.details;
+  const initial=slot||(!court&&range?range+' лет':trigger.dataset.dir||'');
+  details.value=initial;
+  function sync(){
+    if(!court){
+      const isAdult=fields.who.value==='Взрослые';
+      fields.age.disabled=isAdult;
+      fields.age.parentElement.hidden=isAdult;
+    }
+  }
+  form.addEventListener('change',e=>{
+    if(['sport','who'].includes(e.target.name)&&details.value===initial)details.value='';
+    sync();
+  });
+  sync();
+  const draft=$('.draft',form);
+  form.addEventListener('input',()=>{draft.hidden=true});
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const lines=[title];
+    for(const el of form.querySelectorAll('.fl input,.fl select,.fl textarea')){
+      if(el.disabled||!el.value.trim())continue;
+      const label=el.closest('label').querySelector('span').textContent.replace(' *','');
+      lines.push(label+' — '+(el.selectedOptions?el.selectedOptions[0].text:el.value.trim()));
+      if(el===fields.sport&&!court)lines.push(fields.who.value);
+    }
+    draft.hidden=false;
+    const body=lines.join('\r\n');
+    $('textarea',draft).value=body;
+    location.href='mailto:'+mail+'?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(body);
+  });
+  md.classList.add('on');
+  md.setAttribute('aria-hidden','false');
+  $('.md__p',md).scrollTop=0;
+  lenis&&lenis.stop();
+}
 
 /* programs filter */
 const pcs=$$('#pgr .pc'),fb=$$('#flt button');
@@ -120,7 +267,7 @@ if($('#corpFmt')){const f=$('#corpFmt'),cap=$('#corpCap');const u=()=>{const o=f
 /* кэмпы: предстоящие / архив */
 if($('.ctab')){const bs=$$('.ctab button');bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});$$('[data-cp]').forEach(p=>p.hidden=p.dataset.cp!==b.dataset.ct);ST&&ST.refresh()}))}
 /* направление в заявке в группу */
-document.addEventListener('click',e=>{const o=e.target.closest('[data-modal][data-dir]');if(!o)return;setTimeout(()=>{const s=$('select[name=dir]',mdB);if(s)s.value=o.dataset.dir},0)});
+document.addEventListener('click',e=>{const o=e.target.closest('[data-modal][data-dir]');if(!o||bookingTypes[o.dataset.modal])return;setTimeout(()=>{const s=$('select[name=dir]',mdB);if(s)s.value=o.dataset.dir},0)});
 /* формы прямо на странице */
 $$('form[data-inline]').forEach(f=>{bindReq(f);bindForm(f,()=>{if(f.dataset.thanks){location.href='spasibo.html?t='+f.dataset.thanks;return}f.innerHTML='<div class="ok"><div class="ball"></div><h3>'+f.dataset.okh+'</h3><p class="desc">'+f.dataset.okp+'</p></div>';G&&G.from($('.ok .ball',f),{scale:0,y:-60,duration:1,ease:'bounce.out'})})});
 /* раскрывающиеся блоки: плавно, без скачка страницы */
@@ -241,7 +388,7 @@ if(G&&ST&&!RM){
  $$('[data-cnt-up]').forEach(b=>{const n=+b.dataset.cntUp,o={v:0},sfx=b.dataset.sfx||'';ST.create({trigger:b,start:'top 90%',once:true,onEnter:()=>G.to(o,{v:n,duration:1.8,ease:'power3.out',onUpdate:()=>b.firstChild.textContent=Math.round(o.v)+sfx})})});
 }
 /* расписание: даты в превью виджета и галочка правил */
-if($('#ycD')){const d=$('#ycD'),wd=['вс','пн','вт','ср','чт','пт','сб'],n=new Date();for(let k=0;k<7;k++){const x=new Date(n);x.setDate(n.getDate()+k);d.insertAdjacentHTML('beforeend',`<span class="${k?'':'on'}">${wd[x.getDay()]}<b>${x.getDate()}</b></span>`)}bindReq($('.ycw__w'))}
+
 /* главная: кэмпы — фото раскрывается из окна на весь экран, текст выезжает */
 if($('.cpx')&&G&&ST&&!RM){const mm=G.matchMedia();
  mm.add('(min-width:901px)',()=>{const tl=G.timeline({scrollTrigger:{trigger:'.cpx',start:'top top',end:'bottom bottom',scrub:.8}});
@@ -281,9 +428,6 @@ if($('.rt2')){const bs=$$('.rt2__t button'),ps=$$('.rt2__pn'),pins=$$('.rt2__pin
 /* соседние блоки одного цвета: убираем двойной отступ */
 {const ss=$$('main>section');for(let i=1;i<ss.length;i++){const a=ss[i-1],b=ss[i];if(!a.classList.contains('sec')||!b.classList.contains('sec'))continue;const BG=getComputedStyle(document.body).backgroundColor,bgc=e=>{const c=getComputedStyle(e).backgroundColor;return c==='rgba(0, 0, 0, 0)'?BG:c};const ca=bgc(a),cb=bgc(b);
  const L=c=>{const m=c.match(/\d+/g);return m?(+m[0]+ +m[1]+ +m[2])/765:0};if(ca===cb){a.style.paddingBottom='clamp(48px,5.5vw,90px)';b.style.paddingTop='clamp(24px,3vw,48px)'}else if(L(ca)>.85&&L(cb)>.85){a.style.paddingBottom='clamp(56px,6vw,96px)';b.style.paddingTop='clamp(56px,6vw,96px)'}}}
-/* главная: фильтр направлений — высота блока не прыгает */
-if($('#pgr')&&$$('#flt button').length){const g=$('#pgr');const lock=()=>{const hid=$$('.pc.hid',g);hid.forEach(p=>p.classList.remove('hid'));g.style.minHeight='';const h=g.offsetHeight;hid.forEach(p=>p.classList.add('hid'));g.style.minHeight=h+'px'};
- lock();addEventListener('load',lock);let lt;addEventListener('resize',()=>{clearTimeout(lt);lt=setTimeout(lock,200)})}
 
 /* ===== /v3 ===== */
 /* ===== scroll animations ===== */

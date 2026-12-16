@@ -2470,3 +2470,90 @@ main>.sec:not(.dark)+.sec:not(.dark){padding-top:clamp(56px,6vw,96px)}
 .hero__c{position:relative;padding-top:232px}
 .hero__t{font-size:clamp(56px,min(15.5vw,24svh),270px)}
 @media (max-width:760px){.hero__c{padding-top:170px}.hero__t{font-size:clamp(52px,min(19vw,13svh),90px)}}
+
+/* Контакты и запись */
+.logo .seal{color:#ff782b}
+@media(min-width:890px){.util .club-numbers{display:inline-flex;gap:8px;align-items:center}}
+@media(max-width:460px){.cx__dl div{grid-template-columns:1fr;gap:5px}.dl div:has(.phone){grid-template-columns:1fr;gap:6px}}
+@media(max-width:350px){.bar__r .mlang{display:none!important}}
+.phone{white-space:nowrap}
+.phone:hover,.fx__tel:hover{text-decoration:underline;text-underline-offset:.15em}
+.fx__tel+.fx__tel{margin-top:8px}
+.try{display:inline-flex;gap:10px;align-items:center;color:var(--ball);font-size:clamp(14px,1.1vw,17px);margin-top:10px;font-weight:600;border-bottom:1px solid currentColor}
+.try:hover{color:white}
+.sport-links{margin-top:auto}
+.sport-links a{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 12px;border-top:1px solid var(--line);padding:14px 0}
+.sport-links small{grid-column:1;color:var(--mute)}
+.sport-links span{grid-column:2;grid-row:1/3;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;width:34px;height:34px}
+.sport-links a:hover span{background:var(--ball)}
+.schedule{background:linear-gradient(var(--ink) 0 430px,var(--bg) 430px);padding:152px 0 90px}
+.schedule .bc{justify-content:flex-end;margin-bottom:34px}
+.schedule h1{font-size:clamp(36px,5.2vw,78px);line-height:.96;color:var(--chalk);overflow-wrap:anywhere}
+.schedule h1+p{color:var(--chalk);margin:18px 0 30px;max-width:680px}
+.sports{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.sports button{position:relative;isolation:isolate;background:var(--ink);border-radius:12px;overflow:hidden;display:flex;align-items:end;text-align:left;height:clamp(148px,14vw,200px);padding:clamp(18px,2vw,30px);color:white}
+.sports img,.sports button:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .5s}
+.sports button:before{content:"";background:linear-gradient(#0001,#000c);z-index:-1}
+.sports button:hover img{transform:scale(1.05)}
+.sports span{font:700 clamp(24px,2.2vw,36px)/1 var(--ff-d);text-transform:uppercase}
+.sports button:after{content:"";position:absolute;top:16px;right:16px;border:1px solid white;width:22px;height:22px;border-radius:50%;display:grid;place-items:center}
+.sports [aria-pressed=true]{outline:3px solid var(--ball);outline-offset:-3px;color:var(--ball)}
+.sports button:focus-visible{outline:3px solid #f87a23;outline-offset:2px}
+.sports [aria-pressed=true]:after{content:"✓";color:var(--ink);background:var(--ball);border-color:var(--ball)}
+.schedule-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,31%);gap:clamp(24px,5vw,80px);margin-top:44px;align-items:start}
+.schedule-grid h2{font-size:clamp(32px,3.1vw,54px);line-height:1}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 0}
+.pick button{border:1px solid var(--line);padding:10px 24px;font-weight:500;border-radius:30px}
+.pick button:hover{border-color:var(--ink)}
+.pick button[aria-pressed=true]{color:white;background:var(--ink)}
+.ages{margin-top:12px}
+.ages button{font-size:14px;padding:8px 14px}
+.ages button[aria-pressed=true]{color:var(--ink);background:var(--ball);border-color:transparent}
+#sessions{margin:26px 0 20px}
+#sessions h3{font-size:19px;margin-bottom:6px}
+#sessions p,.booking-form p{font-size:14px;color:#595953;margin-bottom:15px}
+.session{display:grid;grid-template-columns:1fr auto auto;gap:16px;padding:18px 0;border-top:1px solid var(--line);align-items:center}
+.session small{display:block;color:var(--mute);margin-top:4px}
+.capacity{font:500 13px var(--ff-m);background:var(--ball);padding:5px 10px;border-radius:4px}
+.wait{margin-top:20px;padding:20px;border-radius:10px;background:var(--paper)}
+.wait button{font-weight:600;border-bottom:1px solid}
+.other{background:var(--ink);color:var(--chalk);border-radius:12px;padding:clamp(22px,2.4vw,38px)}
+.other p{color:#cecec9;margin:14px 0 18px;font-size:15px}
+.other .bt{width:100%;margin-bottom:24px}
+.other>button:not(.bt),.other>a{display:block;text-align:left;width:100%;padding:14px 0;font-size:15px;border-top:1px solid var(--line-l)}
+.other>button:not(.bt):hover,.other a:hover{color:var(--ball)}
+.booking-phone{border-top:1px solid var(--line-l);padding-top:20px;color:var(--mute-l);font-size:14px}
+.booking-phone a{display:block;color:var(--chalk);font:600 26px/1.2 var(--ff-d);margin-top:6px}
+.other [hidden],.booking-form [hidden]{display:none!important}
+.booking-form .fl{min-width:0}
+.booking-form .f2{align-items:end}
+.booking-form .bt{margin-bottom:16px;width:100%}
+.booking-form p{overflow-wrap:anywhere}
+.booking-form .phone{text-decoration:underline}
+@media(max-width:1100px){.schedule{background:linear-gradient(var(--ink) 0 390px,var(--bg) 390px)}.session{grid-template-columns:1fr auto}.session .bt{justify-self:start}.sports span{font-size:23px}}
+@media(max-width:860px){.schedule-grid{grid-template-columns:1fr}.sports{gap:8px}.sports button{padding:14px}.schedule .bc{margin-bottom:48px}}
+@media(max-width:640px){
+.schedule{padding:136px 0 54px;background:linear-gradient(var(--ink) 0 440px,var(--bg) 440px)}
+.schedule .bc{margin:0 0 18px;justify-content:start;font-size:10px}
+.schedule h1{font-size:clamp(27px,7.6vw,40px)}
+.schedule h1+p{margin:14px 0 22px;font-size:15px}
+.sports{grid-template-columns:1fr}
+.sports button{height:66px;align-items:center;padding:0 16px}
+.sports span{font-size:clamp(17px,5vw,23px)}
+.sports button:after{top:21px}
+.sports button:before{background:#0009}
+.schedule-grid{margin-top:28px}
+.session{gap:10px}.session small{font-size:12px}
+.ages button{padding:8px 12px}
+.booking-form .f2{grid-template-columns:1fr;gap:0}
+.hero__g{gap:16px}
+.try{margin-top:6px}
+}
+@media(min-width:641px) and (max-width:860px){.schedule{padding-top:170px}.schedule .bc{margin-bottom:44px}.sports span{font-size:20px}}
+@media(max-width:380px){.fx__tel{font-size:28px}.hero__g{gap:12px}.booking-form .bt{font-size:14px}}
+.schedule{background:var(--bg);isolation:isolate;overflow:hidden}
+.sports{position:relative}
+.sports:before{position:absolute;content:"";bottom:50%;left:-100vw;right:-100vw;height:1200px;background:var(--ink);z-index:-1}
+.draft{margin-bottom:18px;font-size:14px}
+.draft summary{cursor:pointer}
+.draft textarea{width:100%;font:inherit;padding:12px;min-height:170px;margin-top:8px}
