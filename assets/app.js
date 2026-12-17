@@ -244,6 +244,7 @@ function setFilter(category){
     button.setAttribute('aria-pressed',String(selected));
   });
   programCards.forEach(card=>card.classList.toggle('hid',!matching.includes(card)));
+  programGrid.classList.toggle('pgr--single',matching.length===1);
   programGrid.scrollLeft=0;
   updateProgramRail();
   if(ST){
