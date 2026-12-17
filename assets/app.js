@@ -170,11 +170,13 @@ function openBooking(type,trigger){
       <label class="fl"><span>${court?'Дата, время и инвентарь':type==='wait'?'Группа и удобное время *':'Группа, удобное время и пожелания'}</span>
         <textarea name="details" maxlength="200" ${type==='wait'?'required':''}></textarea>
       </label>
-      <label class="ck"><input type="checkbox" required><span>Я принимаю <a href="pravila.html" target="_blank" rel="noopener">правила клуба</a> и даю согласие на обработку персональных данных в соответствии с <a href="politika.html" target="_blank" rel="noopener">политикой клуба</a>.</span></label>
+      ${court?'<label class="ck"><input type="checkbox" required><span>Я ознакомился(-ась) с <a href="pravila.html" target="_blank" rel="noopener">правилами клуба</a>.</span></label><p class="form-legal"><a href="oferta.html" target="_blank" rel="noopener">Публичная оферта</a></p>':''}
+      <label class="ck"><input type="checkbox" required><span>Я даю <a href="soglasie.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a>.</span></label>
+      <p class="form-legal"><a href="politika.html" target="_blank" rel="noopener">Политика обработки персональных данных</a></p>
       <p>Откроется почтовое приложение. Отправьте письмо на ${mail} и дождитесь ответа клуба.</p>
       <button class="bt bt--fill" type="submit">Подготовить письмо ↗</button>
       <details class="draft" hidden><summary>Почта не открылась? Скопируйте текст заявки</summary><textarea readonly aria-label="Текст письма"></textarea></details>
-      <p>Или позвоните <a class="phone" href="tel:+74951394444">+7 (495) 139-44-44</a> · <a class="phone" href="tel:+79690394444">+7 (969) 039-44-44</a></p>
+      <p>Или позвоните <a class="phone" href="tel:+70000000001">+7 (000) 000-00-01</a> · <a class="phone" href="tel:+70000000002">+7 (000) 000-00-02</a></p>
     </form>`;
   const form=$('form',mdB),fields=form.elements;
   const details=fields.details;
