@@ -1,7 +1,7 @@
 window.IMG=window.IMG||{};
 (function(){
 const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
-const G=window.gsap,ST=window.ScrollTrigger,FL=window.Flip,RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const G=window.gsap,ST=window.ScrollTrigger,RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const IM=window.IMG||{};
 const PAGE=document.body.dataset.page||'home',isHome=PAGE==='home';
 /* готовые внутренние страницы: data-page -> файл */
@@ -16,7 +16,7 @@ if(!isHome)$$('a[href^="#"]').forEach(a=>{const h=a.getAttribute('href');if(h.le
 /* фильтр направлений из ссылки index.html#programs?f=kids */
 const hf=new URLSearchParams(location.search).get('f');
 $$('img[data-img]').forEach(i=>{const k=i.dataset.img;i.src=IM[k]||('img/'+k+(k==='logo_mark'?'.svg':'.jpg'));i.decoding='async'});
-if(G&&ST){G.registerPlugin(ST);FL&&G.registerPlugin(FL)}
+if(G&&ST)G.registerPlugin(ST);
 
 /* toast */
 let tt;function toast(m){const t=$('#toast');$('span',t).textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
@@ -217,15 +217,54 @@ function openBooking(type,trigger){
 }
 
 /* programs filter */
-const pcs=$$('#pgr .pc'),fb=$$('#flt button');
-function setFilter(f){fb.forEach(b=>b.classList.toggle('on',b.dataset.f===f));const st=FL&&!RM&&innerWidth>620?FL.getState(pcs):null;
-  pcs.forEach(p=>p.classList.toggle('hid',!(f==='all'||p.dataset.cat.split(' ').includes(f))));setTimeout(()=>ST&&ST.refresh(),st?850:50);
-  if(st)FL.from(st,{duration:.8,ease:'expo.inOut',absolute:true,scale:true,onEnter:el=>G.fromTo(el,{opacity:0,scale:.9},{opacity:1,scale:1,duration:.6,delay:.2}),onLeave:el=>G.to(el,{opacity:0,scale:.9,duration:.4})})}
-fb.forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.f)));
-if($('#pgr')){const g=$('#pgr'),n=$('#pgN'),bar=$('#pgB');const vis=()=>pcs.filter(p=>!p.classList.contains('hid'));
- const upd=()=>{const v=vis(),max=g.scrollWidth-g.clientWidth;let i=0;if(max>0)i=Math.round(g.scrollLeft/max*(v.length-1));n.textContent=String(i+1).padStart(2,'0')+' / '+String(v.length).padStart(2,'0');const w=100/v.length;bar.style.width=w+'%';bar.style.left=(i*w)+'%';g.__i=i};
- const to=d=>{const v=vis();const i=Math.max(0,Math.min(v.length-1,(g.__i||0)+d));g.scrollTo({left:v[i].offsetLeft-v[0].offsetLeft,behavior:'smooth'})};
- g.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);$('#pgP').onclick=()=>to(-1);$('#pgX').onclick=()=>to(1);fb.forEach(b=>b.addEventListener('click',()=>{g.scrollLeft=0;setTimeout(upd,900)}));upd()}
+const programGrid=$('#pgr');
+const programCards=$$('#pgr .pc');
+const programButtons=$$('#flt button');
+const visiblePrograms=()=>programCards.filter(card=>!card.classList.contains('hid'));
+let programIndex=0,programRefreshFrame;
+
+function updateProgramRail(){
+  const visible=visiblePrograms();
+  if(!visible.length)return;
+  const scrollRange=programGrid.scrollWidth-programGrid.clientWidth;
+  programIndex=scrollRange>0?Math.round(programGrid.scrollLeft/scrollRange*(visible.length-1)):0;
+  $('#pgN').textContent=String(programIndex+1).padStart(2,'0')+' / '+String(visible.length).padStart(2,'0');
+  const bar=$('#pgB'),step=100/visible.length;
+  bar.style.width=step+'%';
+  bar.style.left=programIndex*step+'%';
+}
+
+function setFilter(category){
+  if(!programGrid)return;
+  const matching=programCards.filter(card=>category==='all'||card.dataset.cat.split(' ').includes(category));
+  if(!matching.length)return;
+  programButtons.forEach(button=>{
+    const selected=button.dataset.f===category;
+    button.classList.toggle('on',selected);
+    button.setAttribute('aria-pressed',String(selected));
+  });
+  programCards.forEach(card=>card.classList.toggle('hid',!matching.includes(card)));
+  programGrid.scrollLeft=0;
+  updateProgramRail();
+  if(ST){
+    cancelAnimationFrame(programRefreshFrame);
+    programRefreshFrame=requestAnimationFrame(()=>ST.refresh());
+  }
+}
+
+if(programGrid){
+  const moveProgramRail=direction=>{
+    const visible=visiblePrograms();
+    const index=Math.max(0,Math.min(visible.length-1,programIndex+direction));
+    programGrid.scrollTo({left:visible[index].offsetLeft-visible[0].offsetLeft,behavior:'smooth'});
+  };
+  programButtons.forEach(button=>button.addEventListener('click',()=>setFilter(button.dataset.f)));
+  programGrid.addEventListener('scroll',updateProgramRail,{passive:true});
+  addEventListener('resize',updateProgramRail);
+  $('#pgP').onclick=()=>moveProgramRail(-1);
+  $('#pgX').onclick=()=>moveProgramRail(1);
+  updateProgramRail();
+}
 
 /* courts plan switch */
 {const tb=$$('.ct__tabs button'),T=$('#planT'),P=$('#planP');
@@ -451,9 +490,6 @@ if($('#stT')){const el=$('#stT');const walk=n=>{[...n.childNodes].forEach(c=>{if
  G.to(ws,{opacity:1,scale:1,stagger:.08,ease:'none',scrollTrigger:{trigger:el,start:'top 80%',end:'bottom 45%',scrub:true}})}
 // facts counters
 $$('[data-c]').forEach(b=>{const n=+b.dataset.c;const o={v:0};b.textContent='0';ST.create({trigger:b,start:'top 92%',once:true,onEnter:()=>G.to(o,{v:n,duration:1.8,ease:'power3.out',onUpdate:()=>b.textContent=Math.round(o.v)})})});
-// program cards: rise with mask
-G.from('#pgr .pc',{y:80,opacity:0,duration:1.1,ease:'expo.out',stagger:{each:.08,grid:'auto',from:'start'},scrollTrigger:{trigger:'#pgr',start:'top 85%'}});
-
 G.fromTo('.pc__bg',{yPercent:-5},{yPercent:5,ease:'none',scrollTrigger:{trigger:'.pc--cta',start:'top bottom',end:'bottom top',scrub:true}});
 $$('.pc__court rect,.pc__court line').forEach(l=>{const len=l.getTotalLength?l.getTotalLength():600;G.fromTo(l,{strokeDasharray:len,strokeDashoffset:len},{strokeDashoffset:0,duration:1.8,ease:'power2.inOut',scrollTrigger:{trigger:'.pc--cta',start:'top 80%'},onComplete:()=>{if(l.classList.contains('nt'))l.style.strokeDasharray='3 4'}})});
 // court plan draw on enter
