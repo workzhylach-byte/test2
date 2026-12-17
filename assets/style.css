@@ -69,7 +69,7 @@ ul{list-style:none}
 
 /* ===== header ===== */
 .top{position:fixed;left:0;right:0;top:0;z-index:300;color:var(--chalk);transition:transform .6s var(--ease)}
-.top::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(100% + 70px);background:linear-gradient(180deg,rgba(13,14,12,.82) 0%,rgba(13,14,12,.55) 55%,rgba(13,14,12,0) 100%);pointer-events:none;z-index:-1;transition:opacity .5s}
+.top::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(100% + 48px);background:linear-gradient(180deg,rgba(13,14,12,.82) 0%,rgba(13,14,12,.55) 55%,rgba(13,14,12,0) 100%);pointer-events:none;z-index:-1;transition:opacity .5s}
 .top.solid::before,.top.mmo::before{opacity:0}
 .top:not(.solid) .nav a.n,.top:not(.solid) .util{text-shadow:0 1px 12px rgba(0,0,0,.45)}
 .top.hide{transform:translateY(-100%)}
@@ -95,20 +95,21 @@ ul{list-style:none}
 .hso--u svg{width:14px;height:14px}
 .util .lang--u{border:0;padding:0;gap:2px;font-size:11px}
 .util .lang--u button{height:24px;padding:0 9px}
-.bar{height:76px;display:flex;align-items:center;transition:background .5s,color .5s,height .5s var(--ease)}
-.bar .wrap{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px}
+.bar{height:64px;display:flex;align-items:center;transition:background .5s,color .5s,height .5s var(--ease)}
+.bar .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(8px,1.2vw,18px)}
 .top.solid{color:var(--ink)}
-.top.solid .bar{background:rgba(247,246,242,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);height:66px;border-bottom:1px solid var(--line)}
+.top.solid .bar{background:rgba(247,246,242,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);height:62px;border-bottom:1px solid var(--line)}
 .top.solid .util{height:0;opacity:0;border:0;overflow:hidden;visibility:hidden}
 .top:not(.solid) .util{overflow:visible}
 .club__d{z-index:20;text-shadow:none}
 .nav .dd{text-shadow:none}
-.nav{display:flex;gap:4px;justify-content:center}
+.nav{display:flex;gap:4px;justify-content:space-between;justify-self:center;width:100%;max-width:940px}
 .nav>div{position:relative}
-.nav a.n{display:flex;align-items:center;gap:6px;padding:10px 11px;font-size:14px;font-weight:500;border-radius:99px;transition:background .3s}
+.nav a.n{display:flex;align-items:center;gap:6px;padding:8px clamp(6px,.68vw,11px);font-size:clamp(13px,1.05vw,14px);font-weight:500;border-radius:99px;transition:background .3s}
 .nav a.dd-t::after{content:'';width:5px;height:5px;border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.6}
 .nav a.n:hover{background:rgba(127,127,127,.14)}
 .nav .dd{position:absolute;left:0;top:100%;padding-top:10px;opacity:0;visibility:hidden;transform:translateY(-6px);transition:.35s var(--ease)}
+.nav>div:nth-last-child(-n+2) .dd{left:auto;right:0}
 .nav>div:hover .dd,.nav>div:focus-within .dd{opacity:1;visibility:visible;transform:none}
 .nav .dd>div{background:var(--paper);color:var(--ink);border-radius:var(--r);padding:8px;min-width:290px;box-shadow:0 24px 60px rgba(0,0,0,.22);display:grid}
 .nav .dd a{display:grid;grid-template-columns:1fr 14px;align-items:center;column-gap:18px;row-gap:3px;padding:11px 14px;border-radius:4px;font-size:14px;font-weight:500;line-height:1.25;white-space:nowrap}
@@ -152,8 +153,9 @@ ul{list-style:none}
 .top.mmo .bar{background:transparent!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .top .bt{border-color:currentColor}
 .top .bt--ball{border-color:var(--ball)}
-@media (max-width:1280px){.nav{display:none}.burger{display:grid}.bar .wrap{grid-template-columns:auto 1fr}.logo{justify-self:start}.util .hide-m{display:none}}
-@media (max-width:640px){.util{display:none}.bar__r .bt{display:none}.top.solid .bar{height:60px}.bar__r{gap:4px}.hso a{width:34px;height:34px}.lang button{padding:0 7px;height:28px}}
+@media (max-width:1280px){.util .hide-m{display:none}}
+@media (max-width:1000px){.nav{display:none}.burger{display:grid}.bar .wrap{grid-template-columns:auto minmax(0,1fr)}}
+@media (max-width:640px){.util{display:none}.bar{height:58px}.bar__r .bt{display:none}.top.solid .bar{height:56px}.bar__r{gap:4px}.hso a{width:34px;height:34px}.lang button{padding:0 7px;height:28px}}
 @media (max-width:440px){.logo span{display:none}.bar__r .hso a{width:32px;height:32px}}
 
 /* mobile menu */
@@ -757,7 +759,7 @@ ul{list-style:none}
 .ph__badge--10s b{font-size:28px}
 /* sticky direction nav */
 .psub{position:sticky;top:0;z-index:50;background:rgba(247,246,242,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);transition:top .6s var(--ease)}
-body:has(.top.solid:not(.hide)) .psub{top:66px}
+body:has(.top.solid:not(.hide)) .psub{top:62px}
 .psub .wrap{display:flex;align-items:center;gap:20px;min-height:68px}
 .psub>.wrap>.mono{color:var(--mute);flex:none}
 .psub__l{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0}
@@ -853,7 +855,7 @@ body:has(.top.solid:not(.hide)) .psub{top:66px}
 .pk__f .fl input:focus,.pk__f .fl select:focus,.pk__f .fl textarea:focus{border-color:var(--ink)}
 .pk__f .ok h3{margin-top:18px}
 .h1--m{font-size:clamp(42px,5.6vw,100px)}
-@media (max-width:640px){body:has(.top.solid:not(.hide)) .psub{top:60px}}
+@media (max-width:640px){body:has(.top.solid:not(.hide)) .psub{top:56px}}
 /* hero without stats row: keep space under the photo */
 .ph .wrap>.ph__g:last-child{padding-bottom:clamp(56px,7vw,110px)}
 
@@ -2469,11 +2471,11 @@ main>.sec:not(.dark)+.sec:not(.dark){padding-top:clamp(56px,6vw,96px)}
 .x-gr__more.op::after{content:' ↑'}
 .x-gr__more[hidden]{display:none}
 
-/* первый экран: место под шапку с печатью, заголовок не залезает наверх */
+/* Верхний отступ обложки учитывает фиксированную шапку. */
 .hero{height:auto;min-height:max(100svh,640px);display:flex;flex-direction:column;justify-content:flex-end}
-.hero__c{position:relative;padding-top:232px}
+.hero__c{position:relative;padding-top:120px}
 .hero__t{font-size:clamp(56px,min(15.5vw,24svh),270px)}
-@media (max-width:760px){.hero__c{padding-top:170px}.hero__t{font-size:clamp(52px,min(19vw,13svh),90px)}}
+@media (max-width:760px){.hero__c{padding-top:80px}.hero__t{font-size:clamp(52px,min(19vw,13svh),90px)}}
 
 /* Контакты и запись */
 .logo .seal{color:#ff782b}
