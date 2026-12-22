@@ -63,7 +63,36 @@ function openMd(type,trigger){
 function okMd(h,p){mdB.innerHTML=`<div class="ok"><div class="ball"></div><h3>${h}</h3><p class="desc">${p}</p><button class="bt" data-x>Закрыть</button></div>`;G&&G.from('.ok .ball',{scale:0,y:-80,duration:1.1,ease:'bounce.out'})}
 function closeMd(){md.classList.remove('on');md.setAttribute('aria-hidden','true');!mmOpen&&lenis&&lenis.start()}
 function bindReq(root){const r=$$('[data-req]',root),s=$('[type=submit],[data-go]',root);const c=()=>{if(s)s.disabled=!r.every(x=>x.checked)};r.forEach(x=>x.addEventListener('change',c))}
-function bindForm(f,ok){f.addEventListener('submit',e=>{e.preventDefault();const bad=$$('input[required],select[required]',f).find(i=>!(i.value||'').trim()||(i.type==='email'&&!/^\S+@\S+\.\S+$/.test(i.value)));$$('input,select',f).forEach(i=>i.classList.remove('err'));if(bad){bad.classList.add('err');bad.focus();return}ok()})}
+function bindForm(f,ok){
+  const submit=$('[type=submit]',f);
+  if(!submit)return;
+  if($('[data-req]',f)&&!$('[name=marketing]',f)){
+    const label=document.createElement('label');label.className='ck';
+    label.innerHTML='<input type="checkbox" name="marketing"><span>Я даю согласие на получение рекламных и информационных сообщений. <a href="soglasie-rassylka.html" class="lnk" target="_blank" rel="noopener">Текст согласия</a></span>';
+    submit.before(label);
+  }
+  f.addEventListener('submit',e=>{
+    e.preventDefault();
+    const bad=$$('input[required],select[required]',f).find(i=>!i.disabled&&((i.type==='checkbox'&&!i.checked)||!(i.value||'').trim()||(i.type==='email'&&!/^\S+@\S+\.\S+$/.test(i.value))));
+    $$('input,select',f).forEach(i=>i.classList.remove('err'));
+    if(bad){bad.classList.add('err');bad.focus();return}
+    if($$('[data-req]',f).some(i=>!i.checked))return;
+    const lines=['Заявка с сайта'];
+    $$('input:not([type=checkbox]):not([type=radio]),select,textarea',f).forEach(i=>{
+      if(i.disabled||!i.value.trim())return;
+      const label=i.closest('label')?.querySelector('span')?.textContent?.trim()||i.name||'Поле';
+      lines.push(label+' — '+(i.selectedOptions?i.selectedOptions[0].text:i.value.trim()));
+    });
+    $$('input[type=radio]:checked',f).forEach(i=>lines.push(i.closest('label')?.textContent.trim()||i.value));
+    lines.push('Согласие на обработку персональных данных: да.');
+    if($('[name=marketing]',f)?.checked)lines.push('Согласие на рекламные и информационные сообщения: да. Версия: r9. Дата: '+new Date().toISOString());
+    const body=lines.join('\r\n');
+    let draft=$('.draft',f);
+    if(!draft){draft=document.createElement('details');draft.className='draft';draft.innerHTML='<summary>Скопировать текст письма</summary><textarea readonly aria-label="Текст письма"></textarea>';f.append(draft)}
+    draft.hidden=false;draft.open=true;$('textarea',draft).value=body;
+    location.href='mailto:info@protennisviktory.ru?subject='+encodeURIComponent('Заявка с сайта')+'&body='+encodeURIComponent(body);
+  });
+}
 document.addEventListener('click',e=>{const o=e.target.closest('[data-modal]');if(o){e.preventDefault();closeMM();openMd(o.dataset.modal,o)}if(e.target.closest('[data-x]'))closeMd()});
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeMd();closeLb();closeMM()}});
 if($('#askF')){const f=$('#askF');bindReq(f);bindForm(f,()=>{f.innerHTML='<h3>Спасибо за обращение!</h3><p>Мы ответим вам в течение 2 часов в рабочее время.</p>'})}
@@ -171,18 +200,22 @@ function openBooking(type,trigger){
         <textarea name="details" maxlength="200" ${type==='wait'?'required':''}></textarea>
       </label>
       ${court?'<label class="ck"><input type="checkbox" required><span>Я ознакомился(-ась) с <a href="pravila.html" target="_blank" rel="noopener">правилами клуба</a>.</span></label><p class="form-legal"><a href="oferta.html" target="_blank" rel="noopener">Публичная оферта</a></p>':''}
-      <label class="ck"><input type="checkbox" required><span>Я даю <a href="soglasie.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a>.</span></label>
+      <label class="ck"><input type="checkbox" required><span>Я даю согласие на обработку персональных данных. <a href="soglasie.html" target="_blank" rel="noopener">Текст согласия</a></span></label>
+      <label class="ck"><input type="checkbox" name="marketing"><span>Я даю согласие на получение рекламных и информационных сообщений. <a href="soglasie-rassylka.html" target="_blank" rel="noopener">Текст согласия</a></span></label>
       <p class="form-legal"><a href="politika.html" target="_blank" rel="noopener">Политика обработки персональных данных</a></p>
+      <p data-parent>Согласия для ребёнка: <a class="lnk" href="soglasie-predstavitelya.html" target="_blank" rel="noopener">документы законного представителя</a>.</p>
       <p>Откроется почтовое приложение. Отправьте письмо на ${mail} и дождитесь ответа клуба.</p>
       <button class="bt bt--fill" type="submit">Подготовить письмо ↗</button>
       <details class="draft" hidden><summary>Почта не открылась? Скопируйте текст заявки</summary><textarea readonly aria-label="Текст письма"></textarea></details>
-      <p>Или позвоните <a class="phone" href="tel:+70000000001">+7 (000) 000-00-01</a> · <a class="phone" href="tel:+70000000002">+7 (000) 000-00-02</a></p>
+      <p>Телефоны кортов: <a class="phone" href="tel:+74956454444">+7 (495) 645-44-44</a> · <a class="phone" href="tel:+79661054444">+7 (966) 105-44-44</a></p>
+      <p>Или позвоните <a class="phone" href="tel:+74951394444">+7 (495) 139-44-44</a> · <a class="phone" href="tel:+79690394444">+7 (969) 039-44-44</a></p>
     </form>`;
   const form=$('form',mdB),fields=form.elements;
   const details=fields.details;
   const initial=slot||(!court&&range?range+' лет':trigger.dataset.dir||'');
   details.value=initial;
   function sync(){
+    const parent=$('[data-parent]',form);if(parent)parent.hidden=court||fields.who.value==='Взрослые';
     if(!court){
       const isAdult=fields.who.value==='Взрослые';
       fields.age.disabled=isAdult;
@@ -206,6 +239,7 @@ function openBooking(type,trigger){
       if(el===fields.sport&&!court)lines.push(fields.who.value);
     }
     draft.hidden=false;
+    if(fields.marketing.checked)lines.push('Согласие на рекламные и информационные сообщения: да. Версия: r9. Дата: '+new Date().toISOString());
     const body=lines.join('\r\n');
     $('textarea',draft).value=body;
     location.href='mailto:'+mail+'?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(body);
