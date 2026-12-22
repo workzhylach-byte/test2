@@ -208,7 +208,6 @@ function openBooking(type,trigger){
       <button class="bt bt--fill" type="submit">Подготовить письмо ↗</button>
       <details class="draft" hidden><summary>Почта не открылась? Скопируйте текст заявки</summary><textarea readonly aria-label="Текст письма"></textarea></details>
       <p>Телефоны кортов: <a class="phone" href="tel:+74956454444">+7 (495) 645-44-44</a> · <a class="phone" href="tel:+79661054444">+7 (966) 105-44-44</a></p>
-      <p>Или позвоните <a class="phone" href="tel:+74951394444">+7 (495) 139-44-44</a> · <a class="phone" href="tel:+79690394444">+7 (969) 039-44-44</a></p>
     </form>`;
   const form=$('form',mdB),fields=form.elements;
   const details=fields.details;
